@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .main-content {
+            margin-left: 17rem; /* Adjust based on sidebar width */
+        }
+    </style>
+
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
+            <div class="sidebar-sticky pt-3">
+               x <h5 class="sidebar-heading">Patient Dashboard</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#upcomingAppointments">Upcoming Appointments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#searchDoctor">Search Doctor</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#bookAppointment">Book Appointment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#history">Appointment History</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contactDetails">Contact Details</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-md-4 main-content">
+            <h2 class="mt-4">Welcome, <span th:text="${patientFullName}"></span>!</h2>
+            <div th:if="${successMessage}" class="alert alert-success" role="alert">
+                <span th:text="${successMessage}"></span>
+            </div>
+            <!-- Upcoming Appointments Section -->
+            <section id="upcomingAppointments" class="mt-5">
+                    <h3>Upcoming Appointments</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead class="thead-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Doctor</th>
+                            <th>Specialty</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Populate with upcoming appointments -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Search Doctor Section -->
+            <section id="searchDoctor" class="mt-5">
+                <h3>Search Doctor</h3>
+                <form th:action="@{/doctor/search-doctors}" th:object="${doctors}" method="get">
+                    <div class="form-group">
+                        <label for="name">Doctor Name</label>
+                        <input type="text" id="name" name="name" class="form-control" placeholder="Enter doctor's name">
+                    </div>
+                    <div class="form-group">
+                        <label for="speciality">Speciality</label>
+                        <input type="text" id="speciality" name="speciality" class="form-control" placeholder="Enter speciality">
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" class="form-control" placeholder="Enter city">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+
+                <div id="doctor-results">
+                    <h3>Search Results</h3>
+                    <div th:if="${doctors != null}">
+                        <ul>
+                            <li th:each="doctor : ${doctors}">
+                                <span th:text="${doctor.firstName} + ' ' + ${doctor.lastName}"></span> -
+                                <span th:text="${doctor.speciality}"></span>,
+                                <span th:text="${doctor.city.cityName}"></span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div th:if="${doctors == null || doctors.isEmpty()}">
+                        <p>No doctors found.</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Book Appointment Section -->
+            <section id="bookAppointment" class="mt-5">
+                <h3>Book Appointment</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="doctorName">Doctor's Name</label>
+                        <input type="text" class="form-control" id="doctorName" placeholder="Enter Doctor's Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentDate">Date</label>
+                        <input type="date" class="form-control" id="appointmentDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentTime">Time</label>
+                        <input type="time" class="form-control" id="appointmentTime">
+                    </div>
+                    <button type="submit" class="btn btn-success">Book Appointment</button>
+                </form>
+            </section>
+
+            <!-- Appointment History Section -->
+            <section id="history" class="mt-5">
+                <h3>Appointment History</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead class="thead-light">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Specialty</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Populate with appointment history -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Contact Details Section -->
+            <section id="contactDetails" class="mt-5">
+                <h3>Contact Details</h3>
+                <form th:action="@{/patient/update-contact-details}" th:object="${patient}" method="post">
+                    <input type="hidden" class="form-control" id="id" th:field="*{id}">
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number</label>
+                        <input type="tel" class="form-control" id="phoneNumber" th:field="*{phoneNumber}">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" class="form-control" id="email"  th:field="*{email}">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea class="form-control" id="address"  rows="2" th:field="*{address}"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Details</button>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

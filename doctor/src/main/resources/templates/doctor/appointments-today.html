@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today's Appointments</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    .appointment-header {
+      background-color: #28527a;
+      color: white;
+      padding: 15px;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    .appointment-card {
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+
+    .appointment-time {
+      font-weight: bold;
+      color: #28527a;
+    }
+
+    .patient-name {
+      font-size: 1.2em;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      padding: 5px 10px;
+      border-radius: 5px;
+      color: white;
+      font-size: 0.9em;
+    }
+
+    .status-confirmed {
+      background-color: #28a745;  /* Green */
+    }
+
+    .status-pending {
+      background-color: #ffc107;  /* Yellow */
+    }
+
+    .status-canceled {
+      background-color: #dc3545;  /* Red */
+    }
+
+    .no-appointments {
+      text-align: center;
+      color: #6c757d;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container mt-4">
+  <div class="appointment-header">
+    <h3>Today's Appointments</h3>
+  </div>
+
+  <!-- Example Appointments List -->
+  <div class="mt-4">
+    <!-- Loop through the appointments list using Thymeleaf -->
+    <div th:if="${appointments.isEmpty()}">
+      <p class="no-appointments">No appointments scheduled for today.</p>
+    </div>
+
+    <div th:each="appointment : ${appointments}">
+      <div class="appointment-card">
+        <div class="row">
+          <div class="col-md-3">
+            <p class="appointment-time" th:text="${appointment.time}">10:00 AM</p>
+          </div>
+          <div class="col-md-5">
+            <p class="patient-name" th:text="${appointment.patientName}">John Doe</p>
+            <p><strong>Reason:</strong> <span th:text="${appointment.reason}">General Checkup</span></p>
+          </div>
+          <div class="col-md-4 text-right">
+                        <span th:classappend="${appointment.status == 'Confirmed' ? 'status-confirmed' : (appointment.status == 'Pending' ? 'status-pending' : 'status-canceled')}"
+                              th:text="${appointment.status}">Confirmed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
